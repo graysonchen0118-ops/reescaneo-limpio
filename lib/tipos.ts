@@ -162,6 +162,8 @@ export interface Aviso {
   disposicion?: "report" | "enforce";
   codigo?: string;
   prueba?: boolean;
+  /** visto en la lista de archivos cargados, no por un aviso de la política */
+  inventario?: boolean;
   corrio?: boolean;
   accion?: Accionable;
   anduvo?: boolean;

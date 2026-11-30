@@ -18,6 +18,15 @@
     setTimeout(function () { avisar({ tipo: "uso", accion: "puestos", anduvo: document.getElementById("puestos").hidden !== antes }); }, 250);
   }, true);
   window.addEventListener("load", function () { avisar({ tipo: "cargada" }); });
+  // Si la letra ya estaba en la caché, Chromium la usa y no avisa. La lista de archivos cargados la muestra igual.
+  function mirarLetras() {
+    performance.getEntriesByType("resource").some(function (r) {
+      if (r.name.indexOf("https://fonts.gstatic.com/") !== 0) return false;
+      avisar({ tipo: "violacion", directiva: "font-src", bloqueado: r.name, disposicion: "report", inventario: true });
+      return true;
+    });
+  }
+  window.addEventListener("load", function () { setTimeout(mirarLetras, 300); setTimeout(mirarLetras, 700); });
   window.avisarPanel = avisar;
 
   window.addEventListener("message", function (e) {

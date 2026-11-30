@@ -107,7 +107,7 @@ export const RECURSOS: Recurso[] = [
     detalle: "los archivos que pide la hoja anterior, en otro dominio",
     directiva: "font-src",
     fuente: "fonts.gstatic.com",
-    opciones: [ORIGEN("La hoja sola no alcanza: los archivos salen de otro dominio y necesitan su propia línea.")],
+    opciones: [ORIGEN("La hoja sola no alcanza: los archivos salen de otro dominio. Si ya estaban en la caché, Chromium no avisa, por eso también se mira la lista de archivos cargados. En el sitio real, la prueba se repite en una ventana de incógnito.")],
     recomendada: "origen",
     sinEl: "La hoja carga, pero la letra no llega nunca.",
   },

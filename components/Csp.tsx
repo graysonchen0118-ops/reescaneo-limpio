@@ -77,6 +77,7 @@ export default function Csp() {
           if (a.tipo === "violacion" && !a.prueba) {
             const r = recursoDe(a.directiva, a.bloqueado, a.pagina);
             if (!r) return;
+            if (a.inventario && modo !== "informe") return;
             if (a.disposicion === "report") d({ t: "visto", id: r, pagina: a.pagina as IdPagina });
             else setRotos((x) => (x.includes(r) ? x : [...x, r]));
           }
@@ -93,7 +94,9 @@ export default function Csp() {
   const vistos = RECURSOS.filter((r) => e.vistos[r.id]?.length);
   const pendientes = vistos.filter((r) => decision(r.id) === "pendiente");
   const faltan = PAGINAS.filter((p) => !e.recorridas.includes(p.id));
-  const sinUsar = USOS.filter((u) => !e.usadas.includes(u.id));
+  // cubierta: alguien la usó, o el navegador ya avisó al cargar (Firefox lo hace)
+  const cubierta = (id: Accionable) => e.usadas.includes(id) || !!e.vistos[id]?.length;
+  const sinUsar = USOS.filter((u) => !cubierta(u.id));
   const completo = faltan.length === 0 && sinUsar.length === 0 && pendientes.length === 0 && vistos.length > 0;
   // la trampa: todo abierto y decidido, pero nadie tocó el formulario
   const casi = cfg.csp === "informe" && faltan.length === 0 && pendientes.length === 0 && sinUsar.length > 0;
@@ -289,19 +292,23 @@ export default function Csp() {
                 </span>
               ))}
               {USOS.map((u) => (
-                <span key={u.id} className={`uso ${e.usadas.includes(u.id) ? "si" : ""}`} data-uso={u.id}>
-                  {e.usadas.includes(u.id) ? <Check size={12} /> : <MousePointerClick size={12} />}
+                <span key={u.id} className={`uso ${cubierta(u.id) ? "si" : ""}`} data-uso={u.id}>
+                  {cubierta(u.id) ? <Check size={12} /> : <MousePointerClick size={12} />}
                   {u.txt}
                 </span>
               ))}
             </div>
             <p className="suave">
-              {e.recorridas.length} de 6 páginas abiertas, {e.usadas.length} de 2 acciones usadas. Abrir no alcanza: en Chromium, el motor de Chrome y Edge, el código escrito en un formulario o en un botón avisa recién cuando alguien lo usa. Firefox avisa al cargar.
+              {e.recorridas.length} de 6 páginas abiertas, {USOS.length - sinUsar.length} de 2 acciones cubiertas. Abrir no alcanza: en los motores de Chrome, Edge y Safari, el código escrito en un formulario o en un botón avisa recién cuando alguien lo usa. Firefox avisa al cargar.
             </p>
             {casi ? (
               <div className="banda alerta" role="status" data-casi>
                 <TriangleAlert size={20} />
-                <span>Parece que no falta nada, y el formulario todavía no avisó. Si pasa a obligatoria ahora, deja de enviar.</span>
+                <span>
+                  {sinUsar.some((u) => u.id === "formulario")
+                    ? "Parece que no falta nada, y el formulario todavía no avisó. Si pasa a obligatoria ahora, deja de enviar."
+                    : "Parece que no falta nada, y el botón de puestos todavía no avisó. Si pasa a obligatoria ahora, deja de abrir la lista."}
+                </span>
                 <button type="button" className="btn btn-sec btn-p" onClick={usar} disabled={!!ocupado}>
                   Usarlo ahora
                 </button>
