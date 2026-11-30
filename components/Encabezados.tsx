@@ -218,7 +218,7 @@ function Pagina404({ cfg, onElegir }: { cfg: Config; onElegir: (v: Modo404) => v
       <div className="tarjeta-cab">
         <div>
           <h2 className="h-tarjeta">La misma dirección que no existe, tres respuestas</h2>
-          <p className="suave">El código y los encabezados se leen del servidor en este momento. La primera copia lo que se midió en sitios públicos de Azure.</p>
+          <p className="suave">El código y los encabezados se leen del servidor en este momento. La primera copia lo que se midió en sitios públicos de Azure. HSTS no entra en la cuenta, porque el servidor de esta página agrega el suyo en todas las respuestas.</p>
         </div>
         <button type="button" className="btn btn-sec btn-p" onClick={() => setVuelta((x) => x + 1)}>
           <RefreshCw size={15} /> Leer otra vez
